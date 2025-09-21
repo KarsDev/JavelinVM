@@ -1,0 +1,95 @@
+DEC atoi
+    PUSH 0
+    STORE result      
+    PUSH 0
+    STORE index
+
+    ; assume positive by default
+    PUSH 1
+    STORE sign
+
+    ; check first character
+    LOAD str
+    PUSH 0
+    GETELEM
+
+    PUSH '-'
+    SUB
+    JIZ negative
+
+    LOAD str
+    PUSH 0
+    GETELEM
+
+    PUSH '+'
+    SUB
+    JIZ positive
+
+    ; if no sign, go straight to loop
+    JMP atoi_loop
+
+    LABEL negative
+        PUSH -1
+        STORE sign
+        PUSH 1
+        STORE index
+        JMP atoi_loop
+
+    LABEL positive
+        PUSH 1
+        STORE sign
+        PUSH 1
+        STORE index
+        JMP atoi_loop
+
+    LABEL atoi_loop
+        LOAD index
+        LOAD str
+        LEN
+        GE             
+        JNZ atoi_done  
+
+        LOAD str
+        LOAD index
+        GETELEM         
+        DUP
+        DUP
+
+        ; check >= '0'
+        PUSH '0'
+        LT
+        JNZ atoi_error
+
+        ; check <= '9'
+        PUSH 57
+        GT
+        JNZ atoi_error
+
+        ; subtract '0' to get digit
+        PUSH '0'
+        SUB                
+
+        LOAD result
+        PUSH 10
+        MUL
+        ADD
+        STORE result
+
+        LOAD index
+        PUSH 1
+        ADD
+        STORE index
+
+        JMP atoi_loop
+
+    LABEL atoi_done
+        LOAD result
+        LOAD sign
+        MUL
+        RET
+
+    LABEL atoi_error
+        ; invalid input -> set result to 0 (or any error convention)
+        PUSH 0
+        RET
+END
